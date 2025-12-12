@@ -1,11 +1,8 @@
 import mysql.connector as mariadb
 from os import getenv
 
-TABLE = getenv('DB2I_TABLE') or 'test'
-DB = getenv('DB2I_DB') or 'db2itest'
-HOST = getenv('DB2I_HOST') or '127.0.0.1'
-USER = getenv('DB2I_USER') or 'root'
-PASS = getenv('DB2I_PASS') or ''
+import config
+
 EXPECTED = getenv('DB2I_EXPECTED') or 'Hello World'
 
 def create_insert_select(charset, collation="general_ci", expected=EXPECTED, encoding=None):
@@ -15,16 +12,16 @@ def create_insert_select(charset, collation="general_ci", expected=EXPECTED, enc
     conn_charset = 'utf8' if is_unicode else charset
     conn_collation = 'utf8_general_ci' if is_unicode else collation
 
-    conn = mariadb.connect(user=USER, password=PASS, host=HOST, database=DB,
+    conn = mariadb.connect(user=config.USER, password=config.PASS, host=config.HOST, database=config.DB, port=config.PORT,
         charset=conn_charset, collation=conn_collation, use_unicode=use_unicode)
     
     cursor = conn.cursor()
-    cursor.execute(f"DROP TABLE IF EXISTS {TABLE}")
+    cursor.execute(f"DROP TABLE IF EXISTS {config.TABLE}")
     conn.commit()
-    cursor.execute(f"CREATE TABLE {TABLE} (i mediumtext) engine=ibmdb2i CHARACTER SET '{charset}' COLLATE '{collation}'")
-    cursor.execute(f"INSERT INTO {TABLE} VALUES(%s)", (expected,))
+    cursor.execute(f"CREATE TABLE {config.TABLE} (i mediumtext) engine=ibmdb2i CHARACTER SET '{charset}' COLLATE '{collation}'")
+    cursor.execute(f"INSERT INTO {config.TABLE} VALUES(%s)", (expected,))
     conn.commit()
-    cursor.execute(f"SELECT i FROM {TABLE}")
+    cursor.execute(f"SELECT i FROM {config.TABLE}")
     data = cursor.fetchone()
     if encoding:
         data = data[0].decode(encoding)
@@ -32,7 +29,7 @@ def create_insert_select(charset, collation="general_ci", expected=EXPECTED, enc
         data = data[0]
 
     print(f'Data is: {data}')
-    cursor.execute(f"DROP TABLE {TABLE}")
+    cursor.execute(f"DROP TABLE {config.TABLE}")
     conn.commit()
     cursor.close()
     conn.close()

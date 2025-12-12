@@ -1,25 +1,20 @@
 import mysql.connector as mariadb
 from decimal import *
-from os import getenv
 
-TABLE = getenv('DB2I_TABLE') or 'test'
-DB = getenv('DB2I_DB') or 'db2itest'
-HOST = getenv('DB2I_HOST') or '127.0.0.1'
-USER = getenv('DB2I_USER') or 'root'
-PASS = getenv('DB2I_PASS') or ''
+import config
 
 def create_insert_select(fields, values):
-    conn = mariadb.connect(user=USER, password=PASS, host=HOST, database=DB)
+    conn = mariadb.connect(user=config.USER, password=config.PASS, host=config.HOST, database=config.DB, port=config.PORT)
     cursor = conn.cursor()
-    cursor.execute(f"DROP TABLE IF EXISTS {TABLE}")
+    cursor.execute(f"DROP TABLE IF EXISTS {config.TABLE}")
     conn.commit()
-    cursor.execute(f"CREATE TABLE {TABLE} ({fields}) engine=ibmdb2i")
-    cursor.execute(f"INSERT INTO {TABLE} VALUES({values})")
+    cursor.execute(f"CREATE TABLE {config.TABLE} ({fields}) engine=ibmdb2i")
+    cursor.execute(f"INSERT INTO {config.TABLE} VALUES({values})")
     conn.commit()
-    cursor.execute(f"SELECT * FROM {TABLE}")
+    cursor.execute(f"SELECT * FROM {config.TABLE}")
     data = cursor.fetchone()
     print(f'Data is:{data}')
-    cursor.execute(f"DROP TABLE {TABLE}")
+    cursor.execute(f"DROP TABLE {config.TABLE}")
     conn.commit()
     cursor.close()
     conn.close()
